@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KametiFi Sahayata</title>
+<meta name="claude:search" content="A light, high-trust Indian fintech web app for small-shop working-capital loans. Store owners pick a loan amount and tenure and see an exact rupee breakdown, then get funds with a bank receipt. A lender view shows tranche yields, a loss waterfall stress test and service health.">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F5F9;--surf:rgba(255,255,255,.68);--sub:rgba(241,245,249,.7);--ink:#0F172A;--mut:#475569;--line:rgba(226,232,240,.9);--pri:#1D4ED8;--pri2:#1E40AF;--ok:#059669;--okbg:rgba(209,250,229,.55);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}.mut{color:var(--mut)}.bd{border-color:var(--line)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(60,45,20,.06)}
+h1{font-size:clamp(1.5rem,2.6vw,2rem);font-weight:650;letter-spacing:-.025em;line-height:1.2}
+.pill{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;padding:.5rem .85rem;font-weight:550;font-size:.875rem}
+.pill[aria-pressed="true"]{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri);color:var(--pri)}
+header .pill{border:0;background:transparent}header .pill[aria-pressed="true"]{background:var(--surf);box-shadow:0 1px 2px rgba(16,24,40,.12);color:var(--ink)}
+.bg-\[\#1D4ED8\]{background:var(--pri)!important}.hover\:bg-\[\#1e40af\]:hover{background:var(--pri2)!important}
+.bg-\[\#0F172A\]{background:var(--ink)!important;color:var(--surf)!important}
+.text-\[\#059669\]{color:var(--ok)!important}.text-\[\#1D4ED8\]{color:var(--pri)!important}.bg-\[\#059669\]{background:var(--ok)!important}
+.border-\[\#059669\]{border-color:color-mix(in srgb,var(--ok) 30%,var(--line))!important;background:var(--okbg)!important}
+#bk>div{border-color:var(--line)}#bk>div:nth-child(3){background:var(--sub);margin:0 -1.25rem;padding-left:1.25rem;padding-right:1.25rem}
+.md\:col-span-2.card{position:sticky;top:5.5rem;align-self:start}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+input[type=range]{accent-color:var(--pri);width:100%;height:6px}
+header{background:color-mix(in srgb,var(--surf) 88%,transparent)!important;backdrop-filter:blur(8px)}
+header [role=group]{background:var(--sub)}
+.tier{transition:background .35s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.card{border-radius:18px!important;box-shadow:0 1px 1px rgba(60,45,20,.04),0 6px 16px -4px rgba(60,45,20,.08),0 20px 40px -12px rgba(46,63,117,.10)!important;border-color:color-mix(in srgb,var(--line) 70%,transparent)!important}
+main{max-width:72rem;padding-top:3.5rem!important;padding-bottom:5rem!important}
+main .card.p-5{padding:1.75rem!important}
+main .grid{gap:1.75rem!important}main .space-y-5>*+*{margin-top:1.75rem!important}
+main .mt-6{margin-top:2.25rem!important}main .mt-5{margin-top:1.75rem!important}
+h1{font-size:clamp(1.75rem,3vw,2.5rem);margin-bottom:.25rem}
+#presets{gap:.75rem;margin-top:1.5rem}.pill{padding:.7rem 1rem;border-radius:12px;transition:box-shadow .2s,border-color .2s}
+.pill:hover{border-color:color-mix(in srgb,var(--pri) 40%,var(--line))}
+.pill[aria-pressed="true"]{background:color-mix(in srgb,var(--pri) 6%,var(--surf))}
+#bk>div{padding-top:.85rem;padding-bottom:.85rem}#bk>div:nth-child(3){margin:0 -1.75rem;padding-left:1.75rem;padding-right:1.75rem;background:color-mix(in srgb,var(--pri) 5%,var(--sub))}
+#go{padding:1rem;border-radius:12px;box-shadow:0 8px 20px -6px rgba(46,63,117,.45);letter-spacing:.01em;transition:transform .15s,box-shadow .2s}
+#go:hover{transform:translateY(-1px);box-shadow:0 12px 24px -6px rgba(46,63,117,.5)}
+header{box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(60,45,20,.25)}header>div{padding-top:1rem!important;padding-bottom:1rem!important}
+#modal>.card{padding:2rem!important}details.card summary{list-style:none}
+.pill{box-shadow:0 1px 2px rgba(60,45,20,.06),0 4px 10px -4px rgba(60,45,20,.12)}
+.pill:hover{box-shadow:0 2px 4px rgba(60,45,20,.08),0 8px 16px -6px rgba(46,63,117,.22);transform:translateY(-1px)}
+.pill[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--pri),0 6px 14px -6px rgba(46,63,117,.35)}
+header .pill[aria-pressed="true"]{box-shadow:0 1px 2px rgba(60,45,20,.1),0 4px 10px -4px rgba(46,63,117,.25)}
+#stress,#close{box-shadow:0 6px 16px -6px rgba(30,36,51,.45);transition:transform .15s,box-shadow .2s}
+#stress:hover,#close:hover{transform:translateY(-1px);box-shadow:0 10px 22px -6px rgba(30,36,51,.5)}
+#close{background:var(--surf)}
+header .w-8,#modal .w-12{box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 14px -4px rgba(46,63,117,.45)}
+#modal .w-12{box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 18px -4px rgba(46,122,94,.5)}
+.pill:active,#go:active,#stress:active{transform:translateY(0) scale(.98)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(40rem 32rem at 8% 6%,#DBEAFE 0,transparent 65%),radial-gradient(38rem 30rem at 94% 96%,#D1FAE5 0,transparent 65%),#F1F5F9}
+.card,header{background:rgba(255,255,255,.68)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 12px 32px -8px rgba(15,23,42,.08)!important}
+.pill{background:rgba(255,255,255,.6)}.border-\[\#059669\]{background:rgba(209,250,229,.45)!important}
+#amt{-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;background:linear-gradient(90deg,#1D4ED8,#334155) 0/var(--f,50%) 100% no-repeat,#E2E8F0}
+#amt::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #1D4ED8;box-shadow:0 0 0 6px rgba(29,78,216,.15),0 4px 12px rgba(29,78,216,.45);cursor:pointer}
+#amt::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #1D4ED8;box-shadow:0 0 0 6px rgba(29,78,216,.15),0 4px 12px rgba(29,78,216,.45)}
+.badge{display:inline-block;font-size:.7rem;font-weight:600;padding:.15rem .5rem;border-radius:99px;margin-left:.4rem;vertical-align:middle}
+.bar{height:6px;border-radius:99px;background:rgba(148,163,184,.25);overflow:hidden;margin-top:.5rem}.bar>i{display:block;height:100%;width:0;border-radius:inherit;background:#F59E0B;transition:width .7s ease}
+.api{cursor:pointer;transition:background .25s,border-color .25s}.api:hover{border-color:#1D4ED8}
+body{font-family:Inter,system-ui,sans-serif!important;font-size:15.5px!important;line-height:1.6!important}
+h1,h2,.font-bold,.font-semibold,#amtL,.text-3xl,#bk dd,.jk{font-family:"Plus Jakarta Sans",Inter,sans-serif}
+h1,#amtL,.text-3xl{font-weight:800!important;letter-spacing:-.025em}
+.num,#bk dd,#rc b,.text-3xl,#amtL{font-variant-numeric:tabular-nums}
+main{max-width:74rem!important}main .card.p-5,main .card.p-6{padding:2rem!important}#bk>div:nth-child(3){margin:0 -2rem!important;padding-left:2rem!important;padding-right:2rem!important}
+main .grid{gap:2rem!important}main section>*+*{margin-top:2.5rem}
+.ic{display:inline-block;vertical-align:-3px;margin-right:.45rem;flex-shrink:0}
+.logo{background:linear-gradient(135deg,#2563EB,#1D4ED8 55%,#1E3A8A);color:#fff;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -4px rgba(29,78,216,.5)}
+.logo .ic{margin:0}.step{display:flex;gap:.75rem;align-items:center}.step b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#DBEAFE;color:#1D4ED8;flex-shrink:0}
+footer a{color:#1D4ED8;font-weight:600}footer a:hover{text-decoration:underline}
+</style></head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-10 border-b bd" style="background:var(--card)">
+<div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3 justify-between">
+<div class="flex items-center gap-3"><div class="logo" data-i="logo" data-s="22"></div>
+<div><div class="font-bold tracking-tight">KametiFi Sahayata</div><div class="text-xs mut font-medium">Zero hidden fees. RBI AA ready.</div></div></div>
+<div class="flex gap-1 p-1 rounded-lg border bd" role="group" aria-label="View">
+<button class="pill border-0" data-mode="owner" aria-pressed="true">Store Owner (INR)</button>
+<button class="pill border-0" data-mode="lender" aria-pressed="false">Lender / Judge (USDC)</button></div></div></header>
+
+<main class="max-w-6xl mx-auto px-4 py-8">
+<section id="owner">
+<p class="mut text-sm mb-1">Working capital for your shop</p><h1>Stock up today, pay back from your daily sales.</h1>
+<div class="card p-5 grid sm:grid-cols-3 gap-4 text-sm">
+<div class="step"><b class="num">1</b><span><span data-i="lock" data-s="16"></span>30-sec Account Aggregator check</span></div>
+<div class="step"><b class="num">2</b><span><span data-i="cash" data-s="16"></span>Exact rupee offer, ₹0 hidden fees</span></div>
+<div class="step"><b class="num">3</b><span><span data-i="zap" data-s="16"></span>Instant UPI/bank credit and auto-repay</span></div></div>
+<div class="flex flex-wrap gap-2 mt-4" id="presets"></div>
+<div class="grid md:grid-cols-5 gap-5 mt-6">
+<div class="md:col-span-3 space-y-5">
+<div class="card p-5"><div class="flex justify-between items-baseline"><label for="amt" class="font-semibold">Loan amount</label><span id="amtL" class="text-2xl font-semibold num"></span></div>
+<input id="amt" type="range" min="5000" max="150000" step="1000" class="mt-3">
+<div class="flex justify-between text-xs mut num"><span>₹5,000</span><span>₹1,50,000</span></div>
+<div class="mt-4 font-semibold">Repay in</div><div class="flex gap-2 mt-2" id="ten"></div></div>
+<div class="card p-5 border-[#059669]" style="background:color-mix(in srgb,#059669 8%,var(--card))">
+<div class="font-bold text-[#059669]"><span data-i="shield"></span>Why you qualified</div><p id="why" class="mt-2 text-sm leading-relaxed"></p></div>
+</div>
+<div class="md:col-span-2 card p-5"><div class="font-semibold">Exact rupee breakdown</div><div class="text-xs mut">Every rupee, before you confirm.</div>
+<dl id="bk" class="mt-3 text-sm divide-y bd"></dl>
+<button id="go" class="mt-5 w-full bg-[#1D4ED8] hover:bg-[#1e40af] text-white font-bold rounded-lg py-3 num"></button></div>
+</div>
+<details id="proof-details" class="card p-5 mt-6"><summary class="font-semibold cursor-pointer">Verify technical proof (optional)</summary>
+<div class="grid sm:grid-cols-2 gap-3 mt-4 text-sm" id="proof"></div></details>
+</section>
+
+<section id="lender" hidden>
+<h1>Pool health and loss protection</h1>
+<div class="grid sm:grid-cols-2 gap-5 mt-6">
+<div class="card p-5"><div class="mut text-sm"><span data-i="shield"></span>Senior tranche</div><div class="text-3xl font-semibold num mt-1">$1,240,000</div><div class="text-[#059669] font-bold num">8.4% APY, first-loss protected</div></div>
+<div class="card p-5"><div class="mut text-sm"><span data-i="layers"></span>Junior tranche</div><div class="text-3xl font-semibold num mt-1">$310,000</div><div class="text-[#1D4ED8] font-bold num">17.9% APY, absorbs before senior</div></div></div>
+<div class="card p-5 mt-5"><div class="flex flex-wrap justify-between gap-3 items-center"><div><div class="font-bold">5-tier loss waterfall</div><div class="text-sm mut">Simulates a ₹1,00,000 ($1,200) borrower default.</div></div>
+<button id="stress" class="bg-[#0F172A] text-white font-bold rounded-xl px-4 py-2">Simulate default stress</button></div>
+<ol id="wf" class="mt-4 space-y-2"></ol></div>
+<div class="card p-5 mt-5"><div class="font-bold">API resilience</div><div id="api" class="grid sm:grid-cols-5 gap-2 mt-3 text-sm"></div></div>
+</section>
+<footer class="card p-5 mt-12 grid md:grid-cols-3 gap-6 text-sm">
+<div><div class="font-bold flex items-center gap-2"><span class="logo" style="width:28px;height:28px;border-radius:8px" data-i="logo" data-s="16"></span>KametiFi Sahayata</div><p class="mut mt-2">Working capital for India's small shops, with exact rupee pricing and no hidden fees.</p></div>
+<div class="mut">RBI Account Aggregator Compatible · Base L2 Settlement · 100% Senior Loss Protection (10,000-run verified)</div>
+<div class="flex flex-col gap-2"><a href="#owner">How Escrow Works</a><a href="#owner">Privacy Guarantee</a><a href="#owner">Support</a></div>
+</footer></main>
+
+<div id="modal" class="fixed inset-0 bg-black/50 hidden place-items-center p-4 z-20" role="dialog" aria-modal="true" aria-labelledby="mt">
+<div class="card p-6 max-w-sm w-full text-center"><div class="w-12 h-12 mx-auto rounded-full bg-[#059669] text-white grid place-items-center text-2xl">✓</div>
+<h2 id="mt" class="font-semibold text-xl mt-3">Money sent to your bank</h2>
+<div id="rc" class="text-sm mt-4 text-left space-y-1 num"></div>
+<button id="copy" class="mt-5 w-full bg-[#1D4ED8] text-white rounded-xl py-2 font-semibold">Copy receipt</button>
+<button id="close" class="mt-5 w-full border bd rounded-xl py-2 font-semibold">Done</button></div></div>
+
+<script>
+const IP={logo:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 8.5h6M9 11h6M12.5 8.5c2 0 2 2.5 0 2.5H10l4 4.5",store:"M3 9l1.5-5h15L21 9M3 9h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M5 12v8h14v-8M10 20v-5h4v5",bag:"M6 7h12l1 14H5L6 7zM9 7a3 3 0 0 1 6 0",pulse:"M3 12h4l2-5 4 10 2-5h6",cash:"M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01",check:"M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4",clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",arrow:"M5 12h14M13 6l6 6-6 6",lock:"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",cpu:"M6 6h12v12H6zM9 9h6v6H9zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4",zap:"M13 2L4 14h7l-1 8 9-12h-7l1-8z",swap:"M7 7h13l-4-4M17 17H4l4 4",layers:"M12 2l10 5-10 5L2 7l10-5zM2 12l10 5 10-5M2 17l10 5 10-5"};
+const I=(n,z=18)=>`<svg class="ic" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[n]}"/></svg>`;
+const PI={"AAProofAdapter":"lock","ML Risk Engine":"cpu","ERC-4337 gas sponsorship":"zap","TransitionGateway":"swap"};
+document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=I(e.dataset.i,e.dataset.s||18));
+const $=s=>document.querySelector(s),inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const P=[{i:"store",n:"Ramesh Kirana",d:"Ghaziabad, ₹60k Diwali stock",a:60000,t:90,r:14,u:"₹4.2 lakh",b:0},
+{i:"bag",n:"Priya Boutique",d:"₹20k",a:20000,t:60,r:15,u:"₹1.6 lakh",b:0},{i:"pulse",n:"Anil Medicals",d:"₹1L",a:100000,t:180,r:13,u:"₹7.8 lakh",b:0}];
+let S={...P[0]};
+$("#presets").innerHTML=P.map((p,i)=>`<button class="pill text-left" data-p="${i}" aria-pressed="${!i}">${I(p.i)}${p.n} <span class="block text-xs mut font-normal">${p.d}</span></button>`).join("");
+$("#ten").innerHTML=[60,90,180].map(t=>`<button class="pill num" data-t="${t}">${t} days</button>`).join("");
+function render(){const fee=S.a*.005,net=S.a-fee,int=S.a*S.r/100*S.t/365,m=Math.max(1,Math.round(S.t/30)),emi=(S.a+int)/m,mode=emi<=15000?"UPI Autopay":"NPCI e-NACH";
+$("#amt").value=S.a;$("#amt").style.setProperty("--f",((S.a-5000)/1450)+"%");$("#amtL").textContent=inr(S.a);
+document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===S.t));
+const rows=[[I("cash",16)+"Loan amount",inr(S.a)],["Transfer fee (0.5%)","− "+inr(fee)],[I("check",16)+"Credited to you today",inr(net),1],[`Interest (${S.r}% APR, ${S.t} days)`,inr(int)],[`Monthly auto-pay via ${mode}`,inr(emi)+" × "+m],["Hidden or late penalty<span class=\"badge\" style=\"background:#D1FAE5;color:#047857\">"+I("clock",12)+"48h grace buffer included</span>","₹0",2]];
+$("#bk").innerHTML=rows.map(r=>`<div class="flex justify-between py-2.5 bd"><dt class="${r[2]?"font-bold":"mut"}">${r[0]}</dt><dd class="num font-semibold ${r[2]==1?"text-lg":""} ${r[2]==2?"text-[#059669]":""}">${r[1]}</dd></div>`).join("");
+$("#go").innerHTML=`Get ${inr(net)} in my bank now `+I("arrow");
+$("#why").textContent=`${S.n} receives about ${S.u} a month through UPI with ${S.b} payment bounces in the last 6 months. That steady record brought your rate down to ${S.r}% a year. We read your accounts through RBI's Account Aggregator with your consent, so your bank statements were never uploaded or stored.`;S.net=net;S.mode=mode}
+document.addEventListener("click",e=>{const p=e.target.closest("[data-p]"),t=e.target.closest("[data-t]"),m=e.target.closest("[data-mode]");
+if(p){S={...P[p.dataset.p]};document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",b===p));render()}
+if(t){S.t=+t.dataset.t;render()}
+if(m){document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b===m));$("#owner").hidden=m.dataset.mode!=="owner";$("#lender").hidden=m.dataset.mode==="owner"}});
+$("#amt").oninput=e=>{S.a=+e.target.value;render()};
+$("#go").onclick=()=>{const utr="UTR"+Date.now().toString().slice(-12);
+$("#rc").innerHTML=[["Amount",inr(S.net)],["To","HDFC Bank A/c XXXX 4417"],["Reference",utr.slice(0,5)+"XXXXXX"+utr.slice(-4)],["Repayment",S.mode],["Time",new Date().toLocaleString("en-IN")]].map(r=>`<div class="flex justify-between gap-3"><span class="mut">${r[0]}</span><b>${r[1]}</b></div>`).join("");
+RC=`KametiFi Sahayata receipt\nAmount: ${inr(S.net)}\nUTR: ${utr.slice(0,5)}XXXXXX${utr.slice(-4)}\nBase L2 settlement: 0x8a4f...91c2`;$("#rc").innerHTML+=`<div class="flex justify-between gap-3"><span class="mut">Settlement</span><b>0x8a4f...91c2</b></div>`;$("#modal").style.display="grid";$("#close").focus()};
+let RC="";$("#copy").onclick=async()=>{const b=$("#copy");try{await navigator.clipboard.writeText(RC)}catch(e){const t=document.createElement("textarea");t.value=RC;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}b.textContent="Copied!";setTimeout(()=>b.textContent="Copy receipt",1600)};
+$("#close").onclick=()=>$("#modal").style.display="none";
+$("#proof").innerHTML=[["AAProofAdapter","Consent-based bank data hashed on-chain; raw statements never leave the AA network."],["ML Risk Engine","Streaming model scores UPI inflow stability and bounce history in real time."],["ERC-4337 gas sponsorship","A paymaster covers network fees, so the shop owner pays ₹0 extra."],["TransitionGateway","Converts USDC liquidity to INR settlement through licensed ramps."]].map(x=>`<div class="border bd rounded-xl p-3"><div class="font-bold">${I(PI[x[0]])}${x[0]}</div><div class="mut mt-1">${x[1]}</div></div>`).join("");
+const W=[["Collateral (stock lien)",400],["Peer circle guarantee",300],["Reserve fund",300],["Junior tranche",200],["Senior tranche",0]];
+const wf=()=>$("#wf").innerHTML=W.map((w,i)=>`<li class="tier border bd rounded-xl px-4 py-3" id="w${i}"><div class="flex justify-between"><span><b class="num">${i+1}.</b> ${w[0]}</span><span class="num font-semibold" id="v${i}">—</span></div><div class="bar"><i id="b${i}"></i></div></li>`).join("");wf();
+$("#stress").onclick=()=>{wf();W.forEach((w,i)=>setTimeout(()=>{const bar=$("#b"+i);if(w[1]){bar.style.width=(w[1]/400*100)+"%";$("#v"+i).textContent="absorbs $"+w[1]}else{bar.style.background="#059669";bar.style.width="100%";$("#v"+i).innerHTML='<span class="badge" style="background:#D1FAE5;color:#047857">$0 loss</span>'}},i*550))};
+const A=[["Account Aggregator","Cached consent + Setu AA fallback"],["OnMeta/Xflow ramp","Transak/Xflow PA-CB"],["e-NACH","UPI Autopay mandate"],["ML engine :8099","Deterministic Chernoff + VCS^mult"],["Base RPC","Secondary RPC pool, queued txs"]];
+$("#api").innerHTML=A.map((a,i)=>`<button class="api text-left border bd rounded-xl p-3" data-a="${i}" aria-pressed="false"><div class="font-semibold">${a[0]}</div><div class="text-xs font-bold mt-1" style="color:#059669">Healthy</div></button>`).join("");
+$("#api").onclick=e=>{const c=e.target.closest(".api");if(!c)return;const down=c.getAttribute("aria-pressed")!=="true",a=A[c.dataset.a],st=c.lastElementChild;c.setAttribute("aria-pressed",down);c.style.background=down?"rgba(254,243,199,.7)":"";st.style.color=down?"#B45309":"#059669";st.textContent=down?"Outage -> Isolated fallback engaged: "+a[1]:"Healthy"};
+
+$("#modal").addEventListener("click",e=>{if(e.target===$("#modal"))$("#modal").style.display="none"});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#modal").style.display==="grid")$("#modal").style.display="none"});
+document.querySelectorAll("footer a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode==="owner"));$("#owner").hidden=false;$("#lender").hidden=true;const d=$("#proof-details");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}}));
+render();
+</script></body></html>

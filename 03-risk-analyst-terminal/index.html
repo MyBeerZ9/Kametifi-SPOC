@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>KametiFi PoCC v2 · Risk Analyst Terminal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F7F9FC;
+      --card: #FFFFFF;
+      --sub: #F1F5F9;
+      --ink: #0A2540;
+      --mut: #64748B;
+      --line: #E2E8F0;
+      --pri: #635BFF;
+      --pri-h: #5248E5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(10, 37, 64, 0.04), 0 4px 12px rgba(10, 37, 64, 0.03);
+    }
+    .posture-bar {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(10, 37, 64, 0.04);
+    }
+    .pill-ok {
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+    }
+    .pill-warn {
+      background: #FFFBEB;
+      color: #B45309;
+      border: 1px solid #FDE68A;
+    }
+    .pill-bad {
+      background: #FFF1F2;
+      color: #BE123C;
+      border: 1px solid #FECDD3;
+    }
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .seg-track {
+      background: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--mut);
+      white-space: nowrap;
+      transition: all 0.15s;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(10, 37, 64, 0.08);
+    }
+    .btn-pri {
+      background: var(--pri);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-pri:hover { background: var(--pri-h); }
+    .btn-sec {
+      background: var(--sub);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-sec:hover { background: #E2E8F0; }
+    .bar-track {
+      height: 7px;
+      background: var(--sub);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: #F59E0B;
+      transition: width 0.6s ease;
+    }
+    .cw { position: relative; height: 240px; width: 100%; }
+    .log-box {
+      height: 165px;
+      overflow-y: auto;
+      background: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+    input[type="range"] { accent-color: var(--pri); cursor: pointer; }
+    input[type="checkbox"] { accent-color: var(--pri); cursor: pointer; }
+    svg.ico {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline;
+      vertical-align: -3px;
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body class="p-4 md:p-6 max-w-7xl mx-auto space-y-4">
+
+  <!-- Header -->
+  <header class="card p-4 md:px-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-sm" style="background: linear-gradient(135deg, #635BFF, #4F46E5);">
+        KF
+      </div>
+      <div>
+        <h1 class="text-base md:text-lg font-extrabold tracking-tight" style="color: var(--ink);">
+          KametiFi PoCC v2 <span class="font-semibold" style="color: var(--mut);">· Risk Analyst Terminal</span>
+        </h1>
+        <p class="text-xs" style="color: var(--mut);">Institutional solvency telemetry, ML calibration, and isolated fallback verification</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="pill-ok text-xs font-semibold px-3 py-1.5 rounded-full">
+        <i class="dot" style="background:#047857;"></i>Base Sepolia · 84532
+      </span>
+    </div>
+  </header>
+
+  <!-- Global Live Risk Posture Bar -->
+  <div id="posture-bar" class="posture-bar p-3.5 sticky top-2 z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3"></div>
+
+  <!-- Segmented Pill Tabs -->
+  <nav id="tabs" class="seg-track flex gap-1 overflow-x-auto"></nav>
+
+  <!-- Main View -->
+  <main id="view"></main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmtUSD = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const ICONS = {
+      wf: '<path d="M4 4h16M6 10h12M8 16h8M10 21h4"/>',
+      proc: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+      ml: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+      fx: '<path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/>'
+    };
+    const ico = (k) => `<svg class="ico" viewBox="0 0 24 24">${ICONS[k]}</svg>`;
+
+    const S = {
+      vcs: 1.0,
+      eta: 0.02,
+      frozen: false,
+      down: new Set(),
+      seniorLoss: 0,
+      f: { inf: 1800, cv: 0.30, bn: 1, fs: 83.4 },
+      fb: false,
+      ref: 83.4,
+      buf: 25000,
+      votes: 0,
+      logs: [
+        '[Init] 10,000-run Monte Carlo verified: Senior $0-loss rate = 100.00%',
+        '[Oracle] Chainlink USDC/USD = $1.0000 · Base Sepolia state synced'
+      ]
+    };
+
+    let charts = [];
+    let activeTab = 0;
+
+    if (typeof Chart !== 'undefined') {
+      Chart.defaults.color = '#64748B';
+      Chart.defaults.borderColor = '#F1F5F9';
+      Chart.defaults.maintainAspectRatio = false;
+      Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+      Chart.defaults.plugins.legend.labels.usePointStyle = true;
+      Chart.defaults.plugins.tooltip.backgroundColor = '#FFFFFF';
+      Chart.defaults.plugins.tooltip.borderColor = '#E2E8F0';
+      Chart.defaults.plugins.tooltip.borderWidth = 1;
+      Chart.defaults.plugins.tooltip.titleColor = '#0A2540';
+      Chart.defaults.plugins.tooltip.bodyColor = '#475569';
+    }
+
+    function mkChart(id, cfg) {
+      if (typeof Chart === 'undefined') return null;
+      const el = $(id);
+      if (!el) return null;
+      const ch = new Chart(el, cfg);
+      charts.push(ch);
+      return ch;
+    }
+
+    function renderPosture() {
+      const items = [
+        ['Pool TVL', '$1,550,000'],
+        ['Senior Loss Exposure', fmtUSD(S.seniorLoss)],
+        ['Live VCS^mult', S.vcs.toFixed(3)],
+        ['FX Haircut (η_FX)', (S.eta * 100).toFixed(2) + '%'],
+        ['Circuit Breaker', S.frozen ? '<span class="pill-bad px-2 py-0.5 rounded-full text-xs font-semibold"><i class="dot" style="background:#BE123C;"></i>FROZEN</span>' : '<span class="pill-ok px-2 py-0.5 rounded-full text-xs font-semibold"><i class="dot" style="background:#047857;"></i>ARMED</span>'],
+        ['Active Fallbacks', S.down.size + ' / 5']
+      ];
+      $('posture-bar').innerHTML = items.map((p, idx) => `
+        <div class="${idx > 0 ? 'md:border-l md:pl-3' : ''}" style="border-color: var(--line);">
+          <div class="text-[11px] font-medium" style="color: var(--mut);">${p[0]}</div>
+          <div class="mono text-sm font-semibold mt-0.5" style="color: var(--ink);">${p[1]}</div>
+        </div>
+      `).join('');
+    }
+
+    const TABS = [
+      ['wf', 'Executive Risk & Waterfall'],
+      ['proc', 'Process & Risks Covered'],
+      ['ml', 'ML Risk Engine & Drift'],
+      ['fx', 'FX Shield, Quorum & Fallbacks']
+    ];
+
+    function go(k) {
+      activeTab = k;
+      charts.forEach((c) => { try { c.destroy(); } catch (_) {} });
+      charts = [];
+      $('tabs').innerHTML = TABS.map((t, j) => `
+        <button class="tab-btn ${j === k ? 'active' : ''}" onclick="go(${j})">${ico(t[0])}${t[1]}</button>
+      `).join('');
+      [renderTab1, renderTab2, renderTab3, renderTab4][k]();
+      renderPosture();
+    }
+
+    function cardHTML(title, subtitle, body, extraClass = '') {
+      return `
+        <section class="card p-5 ${extraClass}">
+          <div class="mb-3">
+            <h3 class="text-sm font-bold" style="color: var(--ink);">${title}</h3>
+            ${subtitle ? `<p class="text-xs mt-0.5" style="color: var(--mut);">${subtitle}</p>` : ''}
+          </div>
+          ${body}
+        </section>
+      `;
+    }
+
+    function appendLog(id, msg) {
+      const line = `<span style="color: var(--mut);">[${new Date().toLocaleTimeString()}]</span> ${msg}`;
+      S.logs.push(line);
+      if (S.logs.length > 30) S.logs.shift();
+      const box = $(id);
+      if (box) {
+        box.innerHTML = S.logs.map((l) => `<div>${l}</div>`).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    /* ---------------- TAB 1: Executive Risk & Waterfall ---------------- */
+    const TIERS = [
+      ['Tier 1 · Borrower Collateral', 400],
+      ['Tier 2 · Peer Circle Guarantee', 300],
+      ['Tier 3 · Protocol Reserve', 250],
+      ['Tier 4 · Junior Tranche', 250],
+      ['Tier 5 · Senior Tranche', 0]
+    ];
+
+    function renderTab1() {
+      $('view').innerHTML = `
+        <div class="grid md:grid-cols-3 gap-4">
+          ${cardHTML('Senior Tranche', 'First-loss protected USDC pool', '<p class="text-3xl font-extrabold mono" style="color: var(--ink);">$1,240,000</p><span class="pill-ok inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-full">8.4% APY · $0.00 Loss</span>')}
+          ${cardHTML('Junior Tranche', 'Absorbs Tier 4 tail losses for higher spread', '<p class="text-3xl font-extrabold mono" style="color: var(--ink);">$310,000</p><span class="pill-warn inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-full">17.9% APY · Buffer Active</span>')}
+          ${cardHTML('10,000-Run Senior Protection', 'Monte Carlo stress-test survival rate', '<p class="text-3xl font-extrabold mono" style="color: #047857;">100.00%</p><p class="text-xs mt-2" style="color: var(--mut);">0 of 10,000 simulated paths breach Tier 5</p>')}
+
+          ${cardHTML('10,000-Run Monte Carlo Tail-Loss Absorption', 'Stacked loss absorbed by Tiers 1–4 across P50–P99.9 shocks', '<div class="cw"><canvas id="c1"></canvas></div>', 'md:col-span-2')}
+          ${cardHTML('Convex Rate & Utilization Curve', 'Senior & Junior APY scaling across pool utilization', '<div class="cw"><canvas id="c2"></canvas></div>')}
+
+          ${cardHTML('5-Tier Loss Waterfall Simulation', 'Simulates a $1,200 (₹1,00,000) borrower default sequentially',
+            TIERS.map((t, k) => `
+              <div class="mb-2.5 text-xs">
+                <div class="flex justify-between font-medium mb-1">
+                  <span>${t[0]}</span>
+                  <span class="mono font-semibold" id="t${k}">$0</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" id="b${k}"></div></div>
+              </div>
+            `).join('') + `<button class="btn-pri mt-2" onclick="simDefault()">Simulate Borrower Default ($1,200)</button>`,
+            'md:col-span-2'
+          )}
+          ${cardHTML('Live Protocol Audit Log', 'Timestamped verification & settlement events', `<div id="L1" class="log-box mono">${S.logs.map((l) => `<div>${l}</div>`).join('')}</div>`)}
+        </div>
+      `;
+
+      mkChart('c1', {
+        type: 'bar',
+        data: {
+          labels: ['P50 (Median)', 'P90', 'P99', 'P99.9 (Extreme)'],
+          datasets: [
+            { label: 'Tier 1 Collateral', data: [2100, 6800, 14200, 22500], backgroundColor: '#635BFF', borderRadius: 4 },
+            { label: 'Tier 2 Peer Circle', data: [0, 2400, 7900, 12600], backgroundColor: '#818CF8', borderRadius: 4 },
+            { label: 'Tier 3 Reserve', data: [0, 600, 4100, 9800], backgroundColor: '#0EA5E9', borderRadius: 4 },
+            { label: 'Tier 4 Junior', data: [0, 0, 1300, 6400], backgroundColor: '#F59E0B', borderRadius: 4 },
+            { label: 'Tier 5 Senior', data: [0, 0, 0, 0], backgroundColor: '#10B981', borderRadius: 4 }
+          ]
+        },
+        options: {
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, title: { display: true, text: 'Loss Absorbed ($)' } }
+          }
+        }
+      });
+
+      const u = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+      mkChart('c2', {
+        type: 'line',
+        data: {
+          labels: u.map((x) => x + '%'),
+          datasets: [
+            { label: 'Senior APY', data: u.map((x) => +(4 + 5.5 * Math.pow(x / 100, 2.2)).toFixed(2)), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.08)', fill: true, tension: 0.35, borderWidth: 2.2 },
+            { label: 'Junior APY', data: u.map((x) => +(8 + 14 * Math.pow(x / 100, 2.6)).toFixed(2)), borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.08)', fill: true, tension: 0.35, borderWidth: 2.2 }
+          ]
+        },
+        options: {
+          scales: {
+            x: { grid: { display: false } },
+            y: { title: { display: true, text: 'APY (%)' } }
+          }
+        }
+      });
+    }
+
+    async function simDefault() {
+      let left = 1200;
+      for (let k = 0; k < 5; k++) {
+        const amt = Math.min(left, TIERS[k][1]);
+        left -= amt;
+        await new Promise((r) => setTimeout(r, 450));
+        if (activeTab !== 0) return;
+        $('t' + k).textContent = '$' + amt;
+        const bar = $('b' + k);
+        if (k === 4) {
+          bar.style.background = '#10B981';
+          bar.style.width = '100%';
+          $('t4').innerHTML = '<span class="pill-ok px-2 py-0.5 rounded-full text-[11px]">$0 Loss Protected</span>';
+          S.seniorLoss = 0;
+          renderPosture();
+          appendLog('L1', '<span style="color:#047857;font-weight:600;">Tier 5 Senior Protected · Loss = $0.00</span>');
+        } else {
+          bar.style.width = (amt / TIERS[k][1] * 100) + '%';
+          appendLog('L1', `${TIERS[k][0]} absorbed $${amt}`);
+        }
+      }
+    }
+
+    /* ---------------- TAB 2: Process & Risks Covered ---------------- */
+    const STAGES = [
+      [
+        'Private Cashflow Verification',
+        'Validates Indian merchant UPI/bank cash flows without exposing raw PDFs.',
+        [
+          ['Bank-PDF Spoofing', 'RBI Account Aggregator signed FIP consent', 'Cryptographically signed source only'],
+          ['Raw Data Privacy Leaks', 'Selective-disclosure ZK provenance proof', '0 raw bank statements stored on-chain'],
+          ['Sybil Identity Farming', 'Unique identity commitment hash', '1 active credit credential per merchant']
+        ]
+      ],
+      [
+        'Dynamic Credit & Collateral Sizing',
+        'Replaces 150% crypto over-collateralization with calibrated cashflow scoring.',
+        [
+          ['150% Crypto Lockout', 'Bayesian score + Chernoff tail-bound sizing', 'Collateral reduced to <= 40% of loan'],
+          ['Rare-Default Zero-Recall Trap', 'Class-balanced ML + Platt recalibration', 'Brier 0.1531 · ECE 0.0500']
+        ]
+      ],
+      [
+        'Protected Liquidity & Auto-Repay',
+        'Automates merchant collections while shielding Senior USDC depositors.',
+        [
+          ['Senior LP Contagion', '5-tier sequential loss waterfall', '100.00% Senior $0-loss in 10,000 runs'],
+          ['Manual Repayment Friction', 'ERC-4337 gasless auto-intercept + 48h grace', '>= 48h buffer before default trigger']
+        ]
+      ],
+      [
+        'Hybrid INR <-> USDC Settlement',
+        'Settles cross-currency flows safely during FX volatility or provider outages.',
+        [
+          ['USD/INR Flash-Crash Arbitrage', '1.5% FX deviation circuit breaker', '|Delta FX| > 1.5% pauses new disbursals'],
+          ['Single-Keeper Custody Risk', 'In-contract float escrow + 2-of-3 quorum', 'Zero unilateral fund release'],
+          ['Quantum Proof Obsolescence', 'Upgradeable post-quantum verifier router', 'Hot-swappable without liquidity migration']
+        ]
+      ]
+    ];
+
+    function renderTab2() {
+      $('view').innerHTML = `
+        <div class="card p-5">
+          <div class="mb-4">
+            <h3 class="text-sm font-bold">End-to-End Internal Architecture &amp; Mitigated Risks</h3>
+            <p class="text-xs mt-0.5" style="color: var(--mut);">Select any stage below to inspect the exact threats mitigated and verified protocol bounds.</p>
+          </div>
+          <div class="flex flex-col md:flex-row gap-2 items-stretch">
+            ${STAGES.map((s, k) => `
+              <button onclick="selectStage(${k})" id="stg-${k}" class="text-left p-4 rounded-xl border flex-1 transition cursor-pointer" style="border-color: var(--line); background: var(--bg);">
+                <div class="mono text-xs font-bold" style="color: var(--pri);">STAGE 0${k + 1}</div>
+                <div class="font-bold text-sm mt-1">${s[0]}</div>
+                <div class="text-xs mt-1" style="color: var(--mut);">${s[1]}</div>
+              </button>
+              ${k < 3 ? '<div class="self-center text-xs font-semibold px-1" style="color: var(--mut);">&rarr;</div>' : ''}
+            `).join('')}
+          </div>
+        </div>
+        <div id="risk-matrix" class="mt-4"></div>
+      `;
+      selectStage(0);
+    }
+
+    function selectStage(k) {
+      STAGES.forEach((_, idx) => {
+        const el = $('stg-' + idx);
+        if (!el) return;
+        el.style.borderColor = idx === k ? 'var(--pri)' : 'var(--line)';
+        el.style.background = idx === k ? '#EEF2FF' : 'var(--bg)';
+      });
+      const st = STAGES[k];
+      $('risk-matrix').innerHTML = cardHTML(
+        `Risk Matrix · Stage 0${k + 1}: ${st[0]}`,
+        st[1],
+        `<div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr style="background: var(--sub); color: var(--mut); text-align: left;">
+                <th class="p-3 font-semibold rounded-l-lg">Threat / Failure Mode</th>
+                <th class="p-3 font-semibold">Internal Mitigation Mechanism</th>
+                <th class="p-3 font-semibold rounded-r-lg">Verified Bound</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${st[2].map((r) => `
+                <tr style="border-top: 1px solid var(--line);">
+                  <td class="p-3 font-semibold" style="color: #BE123C;">${r[0]}</td>
+                  <td class="p-3">${r[1]}</td>
+                  <td class="p-3 mono text-xs font-semibold" style="color: #047857;">${r[2]}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`
+      );
+    }
+
+    /* ---------------- TAB 3: ML Risk Engine & Drift ---------------- */
+    let c4Chart = null;
+    function renderTab3() {
+      const F = [
+        ['inf', 'Monthly Inflow ($)', 100, 5000, 50],
+        ['cv', 'Inflow Volatility (CV)', 0, 1, 0.01],
+        ['bn', '90d e-NACH Bounces', 0, 6, 1],
+        ['fs', 'USD/INR Spot', 80, 90, 0.1]
+      ];
+      $('view').innerHTML = `
+        <div class="grid md:grid-cols-3 gap-4">
+          ${cardHTML('Live Telemetry Controls', 'Adjust merchant cashflow & macro inputs',
+            F.map((f) => `
+              <label class="block text-xs font-medium mb-3">
+                <span>${f[1]}</span>
+                <span class="mono font-semibold float-right" id="v${f[0]}">${S.f[f[0]]}</span>
+                <input type="range" id="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${S.f[f[0]]}" class="w-full mt-1" oninput="S.f.${f[0]}=+this.value;calcML()" />
+              </label>
+            `).join('') + `
+            <label class="flex items-center gap-2 text-xs font-medium mt-2 cursor-pointer">
+              <input type="checkbox" ${S.fb ? 'checked' : ''} onchange="S.fb=this.checked;calcML()" />
+              Trigger Deterministic Chernoff Fallback
+            </label>`
+          )}
+          ${cardHTML('Platt Calibration Reliability', 'Predicted vs. observed default rate (Brier 0.1531 · ECE 0.0500)', '<div class="cw"><canvas id="c3"></canvas></div>')}
+          ${cardHTML('Calibrated Risk Outputs', 'Real-time VCS^mult & Hoeffding drift status', '<div id="ml-out" class="mono text-xs space-y-2.5"></div>')}
+          ${cardHTML('Real-Time Feature Risk Attribution', 'Positive bars increase default probability; negative bars lower risk', '<div class="cw"><canvas id="c4"></canvas></div>', 'md:col-span-3')}
+        </div>
+      `;
+
+      const bins = [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95];
+      const obs = [0.07, 0.13, 0.27, 0.33, 0.48, 0.52, 0.69, 0.71, 0.88, 0.91];
+      mkChart('c3', {
+        type: 'line',
+        data: {
+          datasets: [
+            { label: 'Ideal Calibration', data: [{ x: 0, y: 0 }, { x: 1, y: 1 }], borderColor: '#94A3B8', borderDash: [5, 5], pointRadius: 0 },
+            { label: 'Model Reliability', data: bins.map((x, i) => ({ x, y: obs[i] })), borderColor: '#635BFF', backgroundColor: '#635BFF', tension: 0.25, borderWidth: 2.2 }
+          ]
+        },
+        options: {
+          scales: {
+            x: { type: 'linear', min: 0, max: 1, grid: { display: false }, title: { display: true, text: 'Predicted Prob' } },
+            y: { min: 0, max: 1, title: { display: true, text: 'Observed Rate' } }
+          }
+        }
+      });
+
+      c4Chart = mkChart('c4', {
+        type: 'bar',
+        data: {
+          labels: ['Monthly Inflow ($)', 'Inflow Volatility (CV)', '90d e-NACH Bounces', 'USD/INR Spot'],
+          datasets: [{ label: 'Log-Odds Contribution', data: [0, 0, 0, 0], backgroundColor: [], borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y',
+          animation: { duration: 150 },
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { display: true } }, y: { grid: { display: false } } }
+        }
+      });
+      calcML();
+    }
+
+    function calcML() {
+      const f = S.f;
+      ['inf', 'cv', 'bn', 'fs'].forEach((i) => { if ($('v' + i)) $('v' + i).textContent = f[i]; });
+      const contrib = [
+        -0.0006 * (f.inf - 1800),
+        2.1 * (f.cv - 0.3),
+        0.55 * (f.bn - 1),
+        0.08 * Math.abs(f.fs - 83)
+      ];
+      const z = -1.6 + contrib.reduce((x, y) => x + y, 0);
+      const p = S.fb
+        ? Math.min(1, Math.exp(-2 * Math.pow(Math.max(0, 0.6 - f.cv), 2) * Math.max(1, 6 - f.bn)))
+        : 1 / (1 + Math.exp(-(1.07 * z + 0.03)));
+      const targetVcs = 1 + (0.5 - p);
+      const clampedVcs = Math.max(S.vcs - 0.25, Math.min(S.vcs + 0.25, targetVcs));
+      const guarded = Math.abs(clampedVcs - targetVcs) > 1e-6;
+      S.vcs = clampedVcs;
+      S.eta = Math.min(0.05, Math.max(0.02, 0.02 + Math.abs(f.fs - 83) * 0.006));
+
+      $('ml-out').innerHTML = `
+        <div class="flex justify-between py-1.5 border-b" style="border-color:var(--line);"><span>Engine Mode</span><span class="${S.fb ? 'pill-warn' : 'pill-ok'} px-2 py-0.5 rounded-full font-semibold">${S.fb ? 'Chernoff Fallback' : 'Platt-Calibrated'}</span></div>
+        <div class="flex justify-between py-1.5 border-b" style="border-color:var(--line);"><span>Default Prob</span><b>${(p * 100).toFixed(2)}%</b></div>
+        <div class="flex justify-between py-1.5 border-b" style="border-color:var(--line);"><span>VCS^mult</span><b>${clampedVcs.toFixed(3)} ${guarded ? '(±0.25 guard)' : ''}</b></div>
+        <div class="flex justify-between py-1.5 border-b" style="border-color:var(--line);"><span>FX Haircut (η_FX)</span><b>${(S.eta * 100).toFixed(2)}%</b></div>
+        <div class="flex justify-between py-1.5"><span>Hoeffding Drift</span><span class="${f.cv > 0.7 ? 'pill-bad' : 'pill-ok'} px-2 py-0.5 rounded-full font-semibold">${f.cv > 0.7 ? 'DRIFT ALERT' : 'Stable'}</span></div>
+      `;
+
+      if (c4Chart) {
+        c4Chart.data.datasets[0].data = contrib.map((x) => +x.toFixed(3));
+        c4Chart.data.datasets[0].backgroundColor = contrib.map((x) => (x > 0 ? '#F43F5E' : '#10B981'));
+        c4Chart.update();
+      }
+      renderPosture();
+    }
+
+    /* ---------------- TAB 4: FX Shield, Quorum & Fallbacks ---------------- */
+    let c5Chart = null;
+    let fxHist = [];
+    const APIS = [
+      ['Account Aggregator', 'Cached consent proofs; new onboarding queued'],
+      ['FIU-IND Ramp', 'Auto-failover to Transak / Xflow PA-CB'],
+      ['NPCI e-NACH / UPI Autopay', 'ERC-4337 auto-intercept + 48h grace queue'],
+      ['ML Engine (:8099)', 'Deterministic Chernoff + VCS^mult'],
+      ['Base L2 + Chainlink Oracle', 'Secondary RPC pool + staleness circuit breaker']
+    ];
+
+    function renderTab4() {
+      $('view').innerHTML = `
+        <div class="grid md:grid-cols-3 gap-4">
+          ${cardHTML('Live USD/INR Spot vs. ±1.5% Circuit-Breaker Band', 'New disbursals pause on breach while repayments continue via fxBufferUsdc',
+            `<div class="cw"><canvas id="c5"></canvas></div>
+             <input type="range" id="sp" min="80" max="87" step="0.05" value="${S.f.fs}" class="w-full mt-3" oninput="updateFX()" />
+             <div id="fx-out" class="mono text-xs mt-2"></div>`,
+            'md:col-span-2'
+          )}
+          ${cardHTML('2-of-3 Keeper Quorum', 'Keepers verify fiat settlement without holding funds',
+            `<div class="flex flex-wrap gap-2 mb-2">${[1, 2, 3].map((k) => `<button class="btn-sec" onclick="voteKeeper(${k},this)">Keeper ${k} Sign</button>`).join('')}</div>
+             <button class="btn-pri w-full mb-3" onclick="repayFrozen()">Process Repayment ($200)</button>
+             <div id="L4" class="log-box mono">${S.logs.map((l) => `<div>${l}</div>`).join('')}</div>`
+          )}
+        </div>
+        <div class="grid sm:grid-cols-2 md:grid-cols-5 gap-3 mt-4">
+          ${APIS.map((a, k) => cardHTML(a[0], '', `<p id="api-st-${k}" class="text-xs mb-3"></p><button class="btn-sec w-full text-xs" onclick="toggleAPI(${k})">Simulate Outage</button>`)).join('')}
+        </div>
+      `;
+
+      fxHist = Array(20).fill(S.f.fs);
+      c5Chart = mkChart('c5', {
+        type: 'line',
+        data: {
+          labels: fxHist.map((_, i) => 'T-' + (19 - i)),
+          datasets: [
+            { label: 'USD/INR Spot', data: fxHist, borderColor: '#635BFF', tension: 0.3, borderWidth: 2.2, pointRadius: 0 },
+            { label: '+1.5% Cap', data: [], borderColor: '#F43F5E', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+            { label: '−1.5% Floor', data: [], borderColor: '#F43F5E', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+            { label: 'η_FX (%)', data: [], borderColor: '#F59E0B', yAxisID: 'y2', tension: 0.3, borderWidth: 2, pointRadius: 0 }
+          ]
+        },
+        options: {
+          animation: false,
+          scales: {
+            x: { grid: { display: false } },
+            y2: { position: 'right', min: 0, max: 6, grid: { display: false }, title: { display: true, text: 'η_FX %' } }
+          }
+        }
+      });
+      APIS.forEach((_, k) => renderAPI(k));
+      updateFX();
+    }
+
+    function updateFX() {
+      const s = +$('sp').value;
+      const dev = Math.abs(s - S.ref) / S.ref * 100;
+      S.f.fs = s;
+      S.frozen = dev > 1.5;
+      S.eta = Math.min(0.05, Math.max(0.02, 0.02 + Math.abs(s - 83) * 0.006));
+      fxHist.push(s);
+      fxHist.shift();
+      if (c5Chart) {
+        const d = c5Chart.data.datasets;
+        d[0].data = [...fxHist];
+        d[1].data = fxHist.map(() => S.ref * 1.015);
+        d[2].data = fxHist.map(() => S.ref * 0.985);
+        d[3].data = fxHist.map((x) => Math.min(5, Math.max(2, 2 + Math.abs(x - 83) * 0.6)));
+        c5Chart.update();
+      }
+      $('fx-out').innerHTML = `Spot: <b>₹${s.toFixed(2)}</b> · Ref: ₹${S.ref.toFixed(2)} · Dev: ${dev.toFixed(2)}% · New Disbursals: <span class="${S.frozen ? 'pill-bad' : 'pill-ok'} px-2 py-0.5 rounded-full font-semibold">${S.frozen ? 'PAUSED' : 'OPEN'}</span> · fxBufferUsdc: <b>$${S.buf.toLocaleString()}</b>`;
+      renderPosture();
+    }
+
+    function repayFrozen() {
+      S.buf += 200;
+      updateFX();
+      appendLog('L4', `Repayment $200 settled via fxBufferUsdc ${S.frozen ? '<span style="color:#B45309;font-weight:600;">[during FX freeze]</span>' : ''}`);
+    }
+
+    function voteKeeper(k, btn) {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.style.opacity = '0.45';
+      S.votes += 1;
+      appendLog('L4', `Keeper ${k} signed (${S.votes}/3)`);
+      if (S.votes === 2) {
+        S.ref = +$('sp').value;
+        appendLog('L4', '<span style="color:#047857;font-weight:600;">2-of-3 Quorum reached · Reference FX reset</span>');
+        updateFX();
+      }
+    }
+
+    function renderAPI(k) {
+      const isDown = S.down.has(k);
+      $('api-st-' + k).innerHTML = isDown
+        ? `<span class="pill-warn inline-block px-2 py-0.5 rounded-full font-semibold mb-1">Fallback Engaged</span><div style="color:var(--mut);">${APIS[k][1]}</div>`
+        : `<span class="pill-ok inline-block px-2 py-0.5 rounded-full font-semibold">Operational</span>`;
+    }
+
+    function toggleAPI(k) {
+      if (S.down.has(k)) S.down.delete(k);
+      else S.down.add(k);
+      renderAPI(k);
+      renderPosture();
+    }
+
+    go(0);
+  </script>
+</body>
+</html>

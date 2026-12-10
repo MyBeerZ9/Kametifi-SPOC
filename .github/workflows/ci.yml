@@ -1,0 +1,24 @@
+name: KametiFi PoCC CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 01-contracts-and-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 01-contracts-and-backend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: npm ci
+      - run: npx hardhat compile
+      - run: npx hardhat test
+      - run: python3 scripts/test_ml_pipeline.py
+      - run: python3 scripts/stress_sim.py
