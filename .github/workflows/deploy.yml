@@ -1,0 +1,41 @@
+name: Deploy to Embarko
+# Runs after CI passes on main and redeploys all three systems as separate Embarko apps.
+# Needs one repo secret: EMBARKO_DEPLOY_TOKEN (your Embarko key). Without it, this job is skipped.
+on:
+  workflow_run:
+    workflows: ["KametiFi PoCC CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: kametifi-backend
+            dir: 01-contracts-and-backend/scripts
+          - app: kametifi-sahayata
+            dir: 02-store-owner-app
+          - app: kametifi-analyst
+            dir: 03-risk-analyst-terminal
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check token
+        id: tok
+        env:
+          T: ${{ secrets.EMBARKO_DEPLOY_TOKEN }}
+        run: if [ -n "$T" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::EMBARKO_DEPLOY_TOKEN not set; skipping deploy"; fi
+      - name: Deploy ${{ matrix.app }}
+        if: steps.tok.outputs.ok == '1'
+        env:
+          DEPLOY_TOKEN: ${{ secrets.EMBARKO_DEPLOY_TOKEN }}
+          EMBARKO_AGENT_NAME: github-actions
+          EMBARKO_DEPLOY_NOTE: "Auto-deploy from GitHub ${{ github.sha }}"
+          EMBARKO_OVERWRITE_LIVE: "1"
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/embarko-ai/skill/main/scripts/deploy.sh -o /tmp/deploy.sh
+          chmod +x /tmp/deploy.sh
+          /tmp/deploy.sh "${{ matrix.dir }}" "${{ matrix.app }}"

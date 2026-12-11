@@ -6,7 +6,7 @@ The project has **three systems that are kept strictly separate**:
 
 | Folder | What it is | Live |
 |---|---|---|
-| `01-contracts-and-backend/` | Solidity contracts (Hardhat), ML Risk Engine (`:8099`), B2B2C Gateway (`:8100`) | Run locally |
+| `01-contracts-and-backend/` | Solidity contracts (Hardhat), ML Risk Engine + B2B2C Gateway | API: https://kametifi-backend.embarko.app |
 | `02-store-owner-app/` | Store Owner App (INR view + lender view) — single HTML file | https://kametifi-sahayata.embarko.app |
 | `03-risk-analyst-terminal/` | Risk Analyst Terminal (waterfall, ML calibration, FX shield) — single HTML file | https://kametifi-analyst.embarko.app |
 
@@ -55,6 +55,22 @@ cd 03-risk-analyst-terminal && python3 -m http.server 3002
 1. In `.env`, set `DEPLOYER_PRIVATE_KEY` to a **testnet-only** wallet key and set `BASE_SEPOLIA_RPC`.
 2. Fund that wallet from a Base Sepolia faucet.
 3. Run `npx hardhat run scripts/deploy_base_sepolia.js --network baseSepolia`. The addresses are written to `deployments/base-sepolia.json`.
+
+## Hosted backend API
+
+Base URL: https://kametifi-backend.embarko.app (source: `01-contracts-and-backend/scripts/app.py`)
+
+| Method | Path | Service |
+|---|---|---|
+| GET | `/health` | ML Risk Engine |
+| POST | `/score` | ML Risk Engine |
+| GET | `/api/v1/health` | B2B2C Gateway |
+| POST | `/api/v1/merchant/eligibility` | B2B2C Gateway |
+| POST | `/api/v1/merchant/disburse` | B2B2C Gateway |
+
+## Auto-deploy from GitHub
+
+`.github/workflows/deploy.yml` redeploys all three Embarko apps after CI passes on `main`. It needs one repository secret, `EMBARKO_DEPLOY_TOKEN` (your Embarko key). Each app folder's `embarko.json` holds its app id, so every deploy updates the same app.
 
 ## CI
 
